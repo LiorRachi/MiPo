@@ -155,6 +155,14 @@ describe("attendanceForDay", () => {
     ]);
   });
 
+  it("marks a present employee listed in femaleNames with the feminine label", () => {
+    const entries = attendanceForDay([leaveType()], [], ["דנה", "יוסי"], DAY, ["דנה"]);
+    expect(entries).toEqual([
+      { employeeName: "דנה", labelHe: "נוכחת" },
+      { employeeName: "יוסי", labelHe: "נוכח" },
+    ]);
+  });
+
   it("labels an absent employee with their leave type", () => {
     const entries = attendanceForDay(
       [leaveType({ label_he: "חופשה" })],

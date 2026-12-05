@@ -11,3 +11,12 @@ export const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
   { value: "employee", label: "עובד/ת" },
   { value: "admin", label: "מנהל/ת" },
 ];
+
+export type UserGender = "male" | "female";
+
+/** The gender picker's options, same one-list-only-source-of-truth reason
+ * as ROLE_OPTIONS above. */
+export const GENDER_OPTIONS: { value: UserGender; label: string }[] = [
+  { value: "male", label: "זכר" },
+  { value: "female", label: "נקבה" },
+];

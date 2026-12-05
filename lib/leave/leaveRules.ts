@@ -73,6 +73,7 @@ export function isRangeBoundaryHidden(
 export type AttendanceEntry = { employeeName: string; labelHe: string };
 
 const PRESENT_LABEL_HE = "נוכח";
+const PRESENT_LABEL_FEMALE_HE = "נוכחת";
 
 /** Approved requests for `day`, grouped by leave type id — the one pass over
  * leaveTypes × requests that both the week-grid's cells and the
@@ -105,7 +106,9 @@ export function attendanceFromApprovedByType(
   leaveTypes: LeaveType[],
   byType: Map<string, LeaveRequest[]>,
   employeeNames: string[],
+  femaleNames: readonly string[] = [],
 ): AttendanceEntry[] {
+  const females = new Set(femaleNames);
   const labelsByName = new Map<string, string[]>();
   for (const lt of leaveTypes) {
     if (!lt.full_day) continue;
@@ -116,7 +119,8 @@ export function attendanceFromApprovedByType(
     }
   }
   const labelFor = (name: string) =>
-    labelsByName.get(name)?.join(", ") ?? PRESENT_LABEL_HE;
+    labelsByName.get(name)?.join(", ") ??
+    (females.has(name) ? PRESENT_LABEL_FEMALE_HE : PRESENT_LABEL_HE);
   const entries: AttendanceEntry[] = employeeNames.map((employeeName) => ({
     employeeName,
     labelHe: labelFor(employeeName),
@@ -134,11 +138,13 @@ export function attendanceForDay(
   requests: LeaveRequest[],
   employeeNames: string[],
   day: Date,
+  femaleNames: readonly string[] = [],
 ): AttendanceEntry[] {
   return attendanceFromApprovedByType(
     leaveTypes,
     approvedRequestsByTypeForDay(leaveTypes, requests, day),
     employeeNames,
+    femaleNames,
   );
 }
 

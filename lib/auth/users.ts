@@ -1,14 +1,15 @@
 import type { CurrentUser } from "./auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { UserRole } from "./userRoles";
+import type { UserGender, UserRole } from "./userRoles";
 
-export type { UserRole } from "./userRoles";
+export type { UserGender, UserRole } from "./userRoles";
 
 export type Profile = {
   id: string;
   email: string;
   display_name: string;
   role: UserRole;
+  gender: UserGender;
   created_at: string;
 };
 
@@ -27,7 +28,7 @@ export async function fetchAllUsers(currentUser: CurrentUser): Promise<Profile[]
   if (!admin) return [];
   const { data, error } = await admin
     .from("profiles")
-    .select("id, email, display_name, role, created_at")
+    .select("id, email, display_name, role, gender, created_at")
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
   return data ?? [];

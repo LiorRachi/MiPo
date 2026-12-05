@@ -65,7 +65,7 @@ export default async function Home({
       />
     );
   }
-  const { leaveTypes, requests, employeeNames, adminNames } = data;
+  const { leaveTypes, requests, employeeNames, adminNames, femaleNames } = data;
 
   return (
     <div className="app-shell">
@@ -95,6 +95,7 @@ export default async function Home({
           requests={requests}
           employeeNames={employeeNames}
           adminNames={adminNames}
+          femaleNames={femaleNames}
           today={today}
           isAdmin={isAdmin}
         />
