@@ -281,11 +281,26 @@ describe("approvedDayCountsByType", () => {
 });
 
 describe("formatAttendanceList", () => {
-  it("joins each entry as 'name - label' on its own line", () => {
+  it("joins each entry as 'name - label' on its own line, under the department header", () => {
     const text = formatAttendanceList([
       { employeeName: "דנה", labelHe: "נוכח" },
       { employeeName: "יוסי", labelHe: "חופשה" },
     ]);
-    expect(text).toBe("דנה - נוכח\nיוסי - חופשה");
+    expect(text).toBe("מדור מערכות מידע\n\nדנה - נוכח\nיוסי - חופשה");
+  });
+
+  it("sorts admins first (alphabetically), then everyone else alphabetically", () => {
+    const text = formatAttendanceList(
+      [
+        { employeeName: "יוסי", labelHe: "נוכח" },
+        { employeeName: "בר", labelHe: "חופשה" },
+        { employeeName: "דנה", labelHe: "נוכח" },
+        { employeeName: "אבי", labelHe: "נוכח" },
+      ],
+      ["דנה", "בר"],
+    );
+    expect(text).toBe(
+      "מדור מערכות מידע\n\nבר - חופשה\nדנה - נוכח\nאבי - נוכח\nיוסי - נוכח",
+    );
   });
 });

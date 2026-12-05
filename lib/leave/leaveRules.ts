@@ -142,8 +142,24 @@ export function attendanceForDay(
   );
 }
 
-export function formatAttendanceList(entries: AttendanceEntry[]): string {
-  return entries.map((e) => `${e.employeeName} - ${e.labelHe}`).join("\n");
+const ATTENDANCE_LIST_HEADER_HE = "מדור מערכות מידע";
+
+/** Admins first (alphabetically among themselves), then everyone else
+ * alphabetically, prefixed with the department header the clipboard list is
+ * pasted under. */
+export function formatAttendanceList(
+  entries: AttendanceEntry[],
+  adminNames: readonly string[] = [],
+): string {
+  const admins = new Set(adminNames);
+  const sorted = [...entries].sort((a, b) => {
+    const aAdmin = admins.has(a.employeeName);
+    const bAdmin = admins.has(b.employeeName);
+    if (aAdmin !== bAdmin) return aAdmin ? -1 : 1;
+    return a.employeeName.localeCompare(b.employeeName, "he");
+  });
+  const list = sorted.map((e) => `${e.employeeName} - ${e.labelHe}`).join("\n");
+  return `${ATTENDANCE_LIST_HEADER_HE}\n\n${list}`;
 }
 
 /** Approved days of each leave type within [start, end] (inclusive), for the

@@ -13,6 +13,7 @@ export default function WeekGrid({
   days,
   requests,
   employeeNames,
+  adminNames,
   today,
   isAdmin,
 }: {
@@ -20,6 +21,7 @@ export default function WeekGrid({
   days: Date[];
   requests: LeaveRequest[];
   employeeNames: string[];
+  adminNames: string[];
   today: Date;
   isAdmin: boolean;
 }) {
@@ -64,6 +66,7 @@ export default function WeekGrid({
                         byDayApprovals.get(toISODate(d))!,
                         employeeNames,
                       ),
+                      adminNames,
                     )}
                     ariaLabel={`העתקת רשימת נוכחות ל${formatDayLabelHe(d)}`}
                   />
