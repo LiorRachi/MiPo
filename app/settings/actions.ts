@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth/auth";
 import { logAdminAction } from "@/lib/auth/auditLog";
 import { isValidColorKey } from "@/lib/leave/leaveTypeColors";
-import type { UserRole } from "@/lib/auth/users";
+import type { UserGender, UserRole } from "@/lib/auth/users";
 
 export type LeaveTypeActionState = {
   error?: string;
@@ -189,6 +189,10 @@ function isValidRole(value: string): value is UserRole {
   return value === "admin" || value === "employee";
 }
 
+function isValidGender(value: string): value is UserGender {
+  return value === "male" || value === "female";
+}
+
 function revalidateUserConsumers() {
   revalidatePath("/settings");
 }
@@ -207,11 +211,13 @@ export async function createUser(
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("display_name") ?? "").trim();
   const role = String(formData.get("role") ?? "employee").trim();
+  const gender = String(formData.get("gender") ?? "male").trim();
 
   if (!email) return { error: "נא להזין אימייל" };
   if (!displayName) return { error: "נא להזין שם" };
   if (password.length < 8) return { error: "הסיסמה חייבת לכלול לפחות 8 תווים" };
   if (!isValidRole(role)) return { error: "תפקיד לא תקין" };
+  if (!isValidGender(gender)) return { error: "מגדר לא תקין" };
 
   const { data: nameClash } = await admin
     .from("profiles")
@@ -232,6 +238,7 @@ export async function createUser(
     email,
     display_name: displayName,
     role,
+    gender,
   });
   if (profileError) {
     // Roll back the auth account so a failed profile insert doesn't leave an
@@ -250,7 +257,7 @@ export async function createUser(
 
   await logAdminAction(auth.user, "user.create", {
     targetId: data.user.id,
-    detail: { email, display_name: displayName, role },
+    detail: { email, display_name: displayName, role, gender },
   });
 
   revalidateUserConsumers();
@@ -270,11 +277,13 @@ export async function updateUser(
   const id = String(formData.get("id") ?? "").trim();
   const displayName = String(formData.get("display_name") ?? "").trim();
   const role = String(formData.get("role") ?? "").trim();
+  const gender = String(formData.get("gender") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
   if (!id) return { error: "שגיאה — חסר מזהה" };
   if (!displayName) return { error: "נא להזין שם" };
   if (!isValidRole(role)) return { error: "תפקיד לא תקין" };
+  if (!isValidGender(gender)) return { error: "מגדר לא תקין" };
   if (password && password.length < 8) {
     return { error: "הסיסמה חייבת לכלול לפחות 8 תווים" };
   }
@@ -297,13 +306,13 @@ export async function updateUser(
 
   const { error } = await admin
     .from("profiles")
-    .update({ display_name: displayName, role })
+    .update({ display_name: displayName, role, gender })
     .eq("id", id);
   if (error) return { error: error.message };
 
   await logAdminAction(auth.user, "user.update", {
     targetId: id,
-    detail: { display_name: displayName, role, password_changed: Boolean(password) },
+    detail: { display_name: displayName, role, gender, password_changed: Boolean(password) },
   });
 
   revalidateUserConsumers();

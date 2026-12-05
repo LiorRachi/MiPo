@@ -8,7 +8,7 @@ import {
   type UserActionState,
 } from "@/app/settings/actions";
 import type { Profile } from "@/lib/auth/users";
-import { ROLE_OPTIONS } from "@/lib/auth/userRoles";
+import { GENDER_OPTIONS, ROLE_OPTIONS } from "@/lib/auth/userRoles";
 import Sheet from "@/components/shared/Sheet";
 import PasswordField from "./PasswordField";
 
@@ -116,6 +116,16 @@ const UserSheetForm = ({
             </select>
           </div>
         )}
+        <div className="field">
+          <label htmlFor="user-gender">מגדר</label>
+          <select id="user-gender" name="gender" defaultValue={user?.gender ?? "male"}>
+            {GENDER_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="sheet-actions">
           {canDelete ? (
             <button

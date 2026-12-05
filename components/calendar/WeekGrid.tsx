@@ -14,6 +14,7 @@ export default function WeekGrid({
   requests,
   employeeNames,
   adminNames,
+  femaleNames,
   today,
   isAdmin,
 }: {
@@ -22,6 +23,7 @@ export default function WeekGrid({
   requests: LeaveRequest[];
   employeeNames: string[];
   adminNames: string[];
+  femaleNames: string[];
   today: Date;
   isAdmin: boolean;
 }) {
@@ -65,6 +67,7 @@ export default function WeekGrid({
                         leaveTypes,
                         byDayApprovals.get(toISODate(d))!,
                         employeeNames,
+                        femaleNames,
                       ),
                       adminNames,
                     )}

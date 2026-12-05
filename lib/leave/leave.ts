@@ -85,6 +85,7 @@ export type LeavePageData = {
   requests: LeaveRequest[];
   employeeNames: string[];
   adminNames: string[];
+  femaleNames: string[];
 };
 
 /** The three fetches `/requests` needs — leave types, requests scoped to the
@@ -107,6 +108,7 @@ export async function fetchLeavePageData(
     requests,
     employeeNames: profiles.map((p) => p.display_name),
     adminNames: profiles.filter((p) => p.role === "admin").map((p) => p.display_name),
+    femaleNames: profiles.filter((p) => p.gender === "female").map((p) => p.display_name),
   };
 }
 
@@ -129,6 +131,7 @@ export async function fetchWeekPageData(
     requests,
     employeeNames: profiles.map((p) => p.display_name),
     adminNames: profiles.filter((p) => p.role === "admin").map((p) => p.display_name),
+    femaleNames: profiles.filter((p) => p.gender === "female").map((p) => p.display_name),
   };
 }
 
